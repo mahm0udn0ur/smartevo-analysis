@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smartevo review dashboard</title>
+<style>
+/* VOICE: a consulting dashboard for a client board, calm and exact.
+   IDEA: Smartevo's own kickoff slides turned into a live review board.
+   PICTURE: the friction x tool heatmap, read at a glance from across a room.
+   COLOUR and TYPE: Smartevo beige band, charcoal ink, one orange accent; Calibri-style system type.
+   LAYOUT: header band, numbered tabs, filter bar, then one tab at a time. */
+:root{color-scheme:light dark;
+--bg:light-dark(#FBF8F4,#17191c);--card:light-dark(#ffffff,#212428);--ink:light-dark(#212529,#ECE7E1);
+--mut:light-dark(#6B6E72,#A5A29D);--line:light-dark(#E6DDD0,#34373c);--band:#E7DBCC;--band2:light-dark(#F3ECE3,#26292d);
+--acc:#F96939;--acc-ink:light-dark(#C94A1E,#FF8A5C);--good:light-dark(#2F7D5B,#6CC39B);--soft:light-dark(#FDEEE7,#3a2a23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(3vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#212529}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:22px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand img{height:30px;width:auto;display:block}
+.brand .t{border-left:2px solid var(--acc);padding-left:14px}
+.brand h1{font-size:clamp(20px,2.4vw,26px);font-weight:700}
+.brand p{margin:2px 0 0;font-size:14px;color:#55585c}
+.chip{background:#fff;border:1px solid #d8cbb9;border-radius:999px;padding:6px 14px;font-size:13px;color:#3d4044;white-space:nowrap}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px 13px;color:#3d4044;text-decoration:none;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
+nav.tabs a b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d8cbb9;font-size:12px;color:#212529}
+nav.tabs a[aria-current=page]{border-bottom-color:var(--acc);color:#212529;font-weight:700}
+nav.tabs a[aria-current=page] b{background:var(--acc);color:#fff}
+</style>
+<header>
+  <div class="wrap hd">
+    <div class="brand">
+      <img src="data:image/png;base64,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" alt="Smartevo">
+      <div class="t">
+        <h1>Where do creative teams get stuck?</h1>
+        <p>Customer review analysis prepared for Smartevo by Mahmoud NOUR, Myriam BELLAHCENE, Charlemagne PARE, Carla MERY SOBEUNE · EDC student project</p>
+      </div>
+    </div>
+    <span class="chip">G2 reviews · Oct 2024 – Nov 2026 · 85 reviews · 5 tools</span>
+  </div>
+  <div class="wrap"><nav class="tabs" aria-label="Sections">
+    <a href="#overview" data-t="overview"><b>1</b>Overview</a>
+    <a href="#frictions" data-t="frictions"><b>2</b>Frictions</a>
+    <a href="#tools" data-t="tools"><b>3</b>Tools</a>
+    <a href="#smartevo" data-t="smartevo"><b>4</b>Smartevo vs rivals</a>
+    <a href="#actions" data-t="actions"><b>5</b>Findings → actions</a>
+    <a href="#reviews" data-t="reviews"><b>6</b>Reviews &amp; method</a>
+  </nav></div>
+</header>
+
+<style>
+.fbar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.fb{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:10px;padding-bottom:10px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span{font-size:13px;color:var(--mut);margin-right:2px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:14px;min-height:36px}
+.pill[aria-pressed=true]{background:#212529;color:#fff;border-color:#212529}
+:root[data-theme=dark] .pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}}
+.sel{margin-left:auto;font-size:13px;color:var(--mut)}
+@media(max-width:700px){.fbar{position:static}.sel{margin-left:0}}
+</style>
+<div class="fbar"><div class="wrap fb">
+  <div class="grp" id="ftool"><span>Tool</span></div>
+  <div class="grp" id="fsent"><span>Show</span></div>
+  <div class="sel num" id="selcount"></div>
+</div></div>
+
+<style>
+main{padding:36px 0 48px}
+section.view{display:none}section.view.on{display:block}
+.lead{font-size:clamp(21px,2.4vw,28px);line-height:1.3;max-width:900px;margin:0 0 18px}
+.lead strong{color:var(--acc-ink)}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:15px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-top:7px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .l{font-size:14px;color:var(--mut)}
+.kpi .v{font-size:clamp(30px,3.6vw,44px);font-weight:700;line-height:1.1;margin:4px 0}
+.kpi .s{font-size:13px;color:var(--mut)}
+.kpi .d{font-size:13px;color:var(--acc-ink);font-weight:700}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec-t{font-size:14px;letter-spacing:.02em;color:var(--mut);margin:0 0 10px;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.hm{width:100%;border-collapse:separate;border-spacing:4px}
+.hm th{font-size:14px;font-weight:700;text-align:center;color:var(--mut);padding:4px}
+.hm th.r{text-align:left;color:var(--ink);white-space:nowrap}
+.hm td{text-align:center;border-radius:6px;padding:10px 4px;font-weight:700;font-size:17px}
+.hm td.tot{background:transparent!important;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:28px;height:10px;border-radius:3px;vertical-align:middle;margin-right:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 8%,var(--card)),var(--acc))}
+.duo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:22px}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.fcard{border-top:1px solid var(--line);padding:12px 0}
+.fcard:first-of-type{border-top:0;padding-top:0}
+.fcard h3{font-size:17px}
+.fcard .q{font-style:italic;color:var(--mut);margin:4px 0 0;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--band2);color:var(--ink);margin-left:6px;vertical-align:middle;white-space:nowrap}
+.act{background:#212529;color:#fff;border-radius:12px;padding:16px}
+.act .k{font-size:13px;color:#f3b79f;font-weight:700}
+.act p{margin:2px 0 12px}
+.act p:last-child{margin-bottom:0}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-overview">
+  <p class="lead" id="lead"></p>
+  <div class="banner"><span class="dot"></span><div><b>Unmet need nobody delivers:</b> easy onboarding for occasional reviewers, inside or outside the team. 7 reviews ask for it across 4 tools, and no tool is praised for solving it.</div></div>
+  <div class="kpis" id="kpis"></div>
+  <p class="sec-t" id="hm-title">Where teams get stuck: complaints per friction and tool</p>
+  <div class="panel" style="overflow-x:auto"><table class="hm num" id="heat"></table>
+    <div class="legend"><span><i></i>fewer → more reviews</span><span>A review can name two frictions. Click a row to open it in Frictions.</span></div></div>
+  <div class="duo">
+    <div class="panel" id="ov-find"></div>
+    <div class="act">
+      <div class="k">Top improvement</div>
+      <p>Let an approval carry over to the next version when only small changes follow, instead of asking everyone to approve again.</p>
+      <div class="k">Best sales message</div>
+      <p>“Brief, files, feedback and approvals in one place, and our team moves your Trello or Notion boards over for you.”</p>
+      <div class="k">Don’t lead with</div>
+      <p>French hosting: none of the 85 reviews mentions where data is stored.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 72px;gap:12px;align-items:center;background:none;border:0;text-align:left;padding:6px 8px;border-radius:8px;min-height:44px}
+.bar:hover,.bar[aria-pressed=true]{background:var(--band2)}
+.track{height:22px;display:flex;border-radius:5px;overflow:hidden;background:var(--band2)}
+.track span{display:block;height:100%}
+.neg{background:var(--acc)}.mix{background:color-mix(in srgb,var(--acc) 45%,var(--card))}.pos{background:var(--good)}
+.bar .n{text-align:right;font-weight:700}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 16px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.mini{display:grid;gap:6px}
+.mini div{display:grid;grid-template-columns:90px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:14px}
+.mini .t2{height:12px;border-radius:3px;background:var(--acc)}
+.rv{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.rv:first-child{border-top:0}
+.rv .m{color:var(--mut);font-size:13px}
+</style>
+<section class="view" id="v-frictions">
+  <h2 style="font-size:28px;margin-bottom:6px">Which frictions recur, and how strongly</h2>
+  <p style="color:var(--mut);margin:0 0 6px">Mentions within the current filter, split by the review’s sentiment. Click a friction for its tools and reviews.</p>
+  <div class="key"><span><i class="neg"></i>Negative</span><span><i class="mix"></i>Mixed</span><span><i class="pos"></i>Positive</span></div>
+  <div class="panel"><div class="bars" id="fbars"></div></div>
+  <div class="split">
+    <div class="panel"><p class="sec-t" id="fsel-t"></p><div class="mini num" id="fsel-tools"></div></div>
+    <div class="panel"><p class="sec-t">Reviews naming it</p><div id="fsel-rev" style="max-height:420px;overflow:auto"></div></div>
+  </div>
+</section>
+
+<style>
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.tc h3{font-size:22px}
+.tc .meta{font-size:13px;color:var(--mut)}
+.sbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--band2)}
+.tc dl{margin:0;display:grid;gap:6px;font-size:15px}
+.tc dt{font-size:13px;color:var(--mut)}
+.tc dd{margin:0}
+.tc blockquote{margin:4px 0 0;padding-left:10px;border-left:3px solid var(--acc);font-style:italic;color:var(--mut);font-size:15px}
+</style>
+<section class="view" id="v-tools">
+  <h2 style="font-size:28px;margin-bottom:6px">Which tool fails where, and what it does well</h2>
+  <p style="color:var(--mut);margin:0 0 16px">Proofing tools (Filestage, Ziflow, PageProof) compete with Smartevo on review; Trello and Notion on planning. Counts follow the current filter.</p>
+  <div class="tgrid" id="tcards"></div>
+</section>
+
+<style>
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line)}
+table.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--good);font-weight:700}.no{color:var(--mut);font-weight:700}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:820px){.g2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-smartevo">
+  <h2 style="font-size:28px;margin-bottom:6px">Smartevo’s claims, tested against what rival users say</h2>
+  <p style="color:var(--mut);margin:0 0 16px">We have no reviews of Smartevo itself: rivals’ weaknesses are compared with Smartevo’s claims, its demo and its support chat.</p>
+  <div class="panel"><table class="t stack">
+    <thead><tr><th>Smartevo claim</th><th>Verdict</th><th>Evidence from rival reviews</th></tr></thead>
+    <tbody>
+      <tr><td><b>Human support</b></td><td class="ok">Supported</td><td>12 complaints about rivals’ support or onboarding, including the only 0-star review: “The software was easy to replace; the trust was not.”</td></tr>
+      <tr><td><b>Onboarding</b></td><td class="ok">Supported</td><td>7 reviews across 4 tools ask for easier onboarding for new or occasional reviewers; no rival is praised for it.</td></tr>
+      <tr><td><b>French hosting</b></td><td class="no">Not tested</td><td>No review mentions hosting or data location. Not evidence against it, but don’t lead with it for these buyers.</td></tr>
+    </tbody></table></div>
+  <div class="g2">
+    <div class="panel"><p class="sec-t">What we checked in Smartevo</p>
+      <p style="margin:0 0 8px">✔ Shows every version and its status (demo).</p>
+      <p style="margin:0 0 8px">✘ No sign of an approval carrying over after small changes (demo).</p>
+      <p style="margin:0 0 8px">✔ Chat answered by a person, in French or English (demo).</p>
+      <p style="margin:0">◐ Imports from Trello or Notion: possible, but Smartevo’s team analyses the data first (support chat, 3 Dec).</p></div>
+    <div class="panel"><p class="sec-t">Where Smartevo fits</p>
+      <p style="margin:0">Trello and Notion users juggle tools (15 complaints). Proofing tools users fight approvals and versions (17 complaints, overlapping). Smartevo’s pitch, brief to approval in one workflow, sits between the two groups.</p></div>
+  </div>
+</section>
+
+<style>
+.flow{display:grid;gap:14px}
+.fr{display:grid;grid-template-columns:minmax(0,1.3fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:stretch}
+.fr>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.fr .arw{background:none;border:0;padding:0;display:grid;place-items:center;color:var(--acc);font-size:22px}
+.fr .k{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.fr h3{font-size:18px;margin-bottom:6px}
+.fr .q{font-style:italic;color:var(--mut);font-size:14px;margin:6px 0 0}
+@media(max-width:900px){.fr{grid-template-columns:minmax(0,1fr)}.fr .arw{transform:rotate(90deg);height:22px}}
+</style>
+<section class="view" id="v-actions">
+  <h2 style="font-size:28px;margin-bottom:6px">From findings to actions</h2>
+  <p style="color:var(--mut);margin:0 0 16px">Each finding leads to one product improvement (what to build) and one sales message (what to say today).</p>
+  <div class="flow" id="flow"></div>
+</section>
+
+<style>
+.tools2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools2 input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:min(100%,280px);flex:1}
+.tools2 select{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+td.txt details summary{cursor:pointer}
+td.txt details p{white-space:pre-wrap;margin:6px 0 0;font-size:14px}
+.pillS{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pillS.Negative{background:var(--acc);color:#fff}.pillS.Mixed{background:var(--soft);color:var(--acc-ink)}.pillS.Positive{background:color-mix(in srgb,var(--good) 18%,var(--card));color:var(--good)}
+.meth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px;font-size:15px}
+.meth ul{margin:0;padding-left:18px}.meth li{margin-bottom:4px}
+@media(max-width:820px){.meth{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-reviews">
+  <h2 style="font-size:28px;margin-bottom:6px">All reviews behind the findings</h2>
+  <p style="color:var(--mut);margin:0 0 14px">Public G2 reviews, copied by hand. No reviewer names are kept. Open a row to read the full text; the link goes to the review on G2.</p>
+  <div class="tools2"><input id="q" type="search" placeholder="Search review text, e.g. version, onboarding, Slack" aria-label="Search reviews">
+    <select id="qf" aria-label="Friction"></select></div>
+  <div class="panel" style="padding:4px 8px"><table class="t stack num" id="rtab"></table></div>
+  <div class="meth">
+    <div class="panel"><p class="sec-t">Method</p><ul>
+      <li><b>Source:</b> public G2 reviews, copied by hand on 2–3 Dec 2026; tool, date, rating, link, text.</li>
+      <li><b>Window:</b> Dec 2025 – Dec 2026. Filestage had only 5 reviews in it, so 4 from Oct–Nov 2024 were added and flagged.</li>
+      <li><b>Selection:</b> skipped partner, competitor and guest reviews. Trello and Notion: only team projects, coordination or creative feedback; Notion via G2 filters Project Management + Marketing &amp; Advertising.</li>
+      <li><b>Labels:</b> one codebook of 7 frictions + sentiment, up to two frictions per review. AI labelled all 85; 20 hand-checked, 19 agreed (95%).</li></ul></div>
+    <div class="panel"><p class="sec-t">Limitations</p><ul>
+      <li>Sentiment is per review, not per friction.</li>
+      <li>G2 reviewers are not a random sample; many reviews are incentivised. Same-day batches: 9 PageProof reviews on 4 Dec 2025, 11 Notion on 24–27 Jul 2026.</li>
+      <li>Filestage has 9 reviews, 4 from 2024. Counts are small: gaps of 1–2 reviews are noise.</li>
+      <li>Hand labels were visible during the AI check, so 95% may be overstated.</li>
+      <li>No Smartevo reviews in the sample.</li></ul></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding:16px 0 28px}
+</style>
+<footer><div class="wrap">ACFM Mission B · EDC Paris Business School · Student analysis prepared for Smartevo, not a Smartevo publication. Data: 85 public G2 reviews; reviewer names removed.</div></footer>
+
+<script type="application/json" id="data">[{"id": "FI01", "tool": "Filestage", "date": "2026-10-27", "rating": 4.5, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-13882675", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Approval stages", "s": "Mixed", "need": "Merge near-duplicate client workflows and templates", "note": ""}, {"id": "FI02", "tool": "Filestage", "date": "2026-10-02", "rating": 4.5, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-13691722", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Versions", "s": "Mixed", "need": "Spot and consolidate near-identical reviewer groups", "note": ""}, {"id": "FI03", "tool": "Filestage", "date": "2026-08-26", "rating": 4, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-13362120", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Versions", "s": "Positive", "need": "", "note": ""}, {"id": "FI04", "tool": "Filestage", "date": "2026-08-03", "rating": 0, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-13199744", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Support", "f2": null, "s": "Negative", "need": "Clear consent before plan or price changes", "note": ""}, {"id": "FI05", "tool": "Filestage", "date": "2026-06-16", "rating": 5, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-12966029", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Approval stages", "s": "Positive", "need": "", "note": ""}, {"id": "FI06", "tool": "Filestage", "date": "2024-11-12", "rating": 5, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-10489915", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Support", "s": "Mixed", "need": "New reviewers need training before it feels easy", "note": "Older than 12 months."}, {"id": "FI07", "tool": "Filestage", "date": "2024-11-08", "rating": 5, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-10478185", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": "Collecting feedback", "s": "Positive", "need": "", "note": "Older than 12 months."}, {"id": "FI08", "tool": "Filestage", "date": "2024-11-06", "rating": 4, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-9624256", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Annotation", "f2": "Support", "s": "Mixed", "need": "Simpler first-time experience / quick tutorials for clients", "note": "Older than 12 months."}, {"id": "FI09", "tool": "Filestage", "date": "2024-10-29", "rating": 5, "link": "https://www.g2.com/products/filestage/reviews/filestage-review-10423892", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Support", "s": "Mixed", "need": "Easier onboarding for external reviewers", "note": "Older than 12 months."}, {"id": "ZI01", "tool": "Ziflow", "date": "2026-11-09", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-14033973", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Versions", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "ZI02", "tool": "Ziflow", "date": "2026-11-05", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-14000894", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Annotation", "f2": "Versions", "s": "Mixed", "need": "See later versions after approving an earlier one", "note": ""}, {"id": "ZI03", "tool": "Ziflow", "date": "2026-11-05", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13993610", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "ZI04", "tool": "Ziflow", "date": "2026-11-02", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13943295", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Annotation", "s": "Positive", "need": "Voice notes for comments", "note": ""}, {"id": "ZI05", "tool": "Ziflow", "date": "2026-11-02", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13942902", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Versions", "f2": "Annotation", "s": "Positive", "need": "", "note": ""}, {"id": "ZI06", "tool": "Ziflow", "date": "2026-10-26", "rating": 4.5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13864603", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": null, "s": "Mixed", "need": "Richer workflow options", "note": ""}, {"id": "ZI07", "tool": "Ziflow", "date": "2026-10-30", "rating": 4, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13922519", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Versions", "s": "Mixed", "need": "Separate approval levels; approval carries over to later versions", "note": ""}, {"id": "ZI08", "tool": "Ziflow", "date": "2026-10-26", "rating": 4.5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13865246", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Tool overload", "s": "Mixed", "need": "Getting all approvals to move forward is slow", "note": ""}, {"id": "ZI09", "tool": "Ziflow", "date": "2026-08-31", "rating": 4.5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13389233", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Versions", "f2": "Annotation", "s": "Mixed", "need": "Version compare that copes with added/removed pages", "note": ""}, {"id": "ZI10", "tool": "Ziflow", "date": "2026-08-05", "rating": 4.5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13216330", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Versions", "s": "Mixed", "need": "Compare and merge duplicate workflow templates", "note": ""}, {"id": "ZI11", "tool": "Ziflow", "date": "2026-07-29", "rating": 4, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13184300", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": "Sharing files", "s": "Mixed", "need": "See at a glance which jobs are underway", "note": ""}, {"id": "ZI12", "tool": "Ziflow", "date": "2026-06-23", "rating": 4.5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-13001740", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "None / other", "s": "Mixed", "need": "", "note": ""}, {"id": "ZI13", "tool": "Ziflow", "date": "2026-05-18", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12830863", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "ZI14", "tool": "Ziflow", "date": "2026-05-04", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12733300", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Versions", "f2": "None / other", "s": "Mixed", "need": "Stability / load times", "note": ""}, {"id": "ZI15", "tool": "Ziflow", "date": "2026-04-28", "rating": 4, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12704219", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "None / other", "s": "Mixed", "need": "", "note": ""}, {"id": "ZI16", "tool": "Ziflow", "date": "2026-04-20", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12656140", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Versions", "f2": "Annotation", "s": "Mixed", "need": "Annotate on mobile", "note": ""}, {"id": "ZI17", "tool": "Ziflow", "date": "2026-04-07", "rating": 4.5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12598473", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Sharing files", "s": "Mixed", "need": "Share a link before the new version finishes processing", "note": ""}, {"id": "ZI18", "tool": "Ziflow", "date": "2026-03-03", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12434191", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Collecting feedback", "s": "Positive", "need": "", "note": ""}, {"id": "ZI19", "tool": "Ziflow", "date": "2026-02-25", "rating": 5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12406599", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Annotation", "s": "Mixed", "need": "Track unread comments; sort and tag comments by page/type", "note": ""}, {"id": "ZI20", "tool": "Ziflow", "date": "2026-02-19", "rating": 4.5, "link": "https://www.g2.com/products/ziflow/reviews/ziflow-review-12384102", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Versions", "s": "Mixed", "need": "", "note": ""}, {"id": "PA01", "tool": "PageProof", "date": "2026-11-30", "rating": 4.5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-14262849", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "None / other", "s": "Mixed", "need": "Bulk actions, simpler navigation", "note": ""}, {"id": "PA02", "tool": "PageProof", "date": "2026-10-30", "rating": 4.5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-13916429", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "None / other", "s": "Mixed", "need": "", "note": ""}, {"id": "PA03", "tool": "PageProof", "date": "2026-10-30", "rating": 4, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-13914821", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Support", "f2": "Approval stages", "s": "Positive", "need": "", "note": ""}, {"id": "PA04", "tool": "PageProof", "date": "2026-08-31", "rating": 5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-13385766", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Support", "s": "Positive", "need": "", "note": ""}, {"id": "PA05", "tool": "PageProof", "date": "2026-04-11", "rating": 4.5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12615460", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Versions", "s": "Positive", "need": "", "note": ""}, {"id": "PA06", "tool": "PageProof", "date": "2025-12-10", "rating": 2, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12074255", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": "Sharing files", "s": "Negative", "need": "Folder structure for many ongoing projects", "note": ""}, {"id": "PA07", "tool": "PageProof", "date": "2025-12-05", "rating": 5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12053410", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Annotation", "s": "Positive", "need": "", "note": ""}, {"id": "PA08", "tool": "PageProof", "date": "2025-12-04", "rating": 5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12048238", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Annotation", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "PA09", "tool": "PageProof", "date": "2025-12-04", "rating": 4.5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12048217", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Mixed", "need": "Speed", "note": ""}, {"id": "PA10", "tool": "PageProof", "date": "2025-12-04", "rating": 3.5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12048084", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Annotation", "f2": "None / other", "s": "Mixed", "need": "Edits must save reliably", "note": ""}, {"id": "PA11", "tool": "PageProof", "date": "2025-12-04", "rating": 4.5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12048082", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Collecting feedback", "s": "Mixed", "need": "Less cluttered inbox for many drafts", "note": ""}, {"id": "PA12", "tool": "PageProof", "date": "2025-12-04", "rating": 5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12047918", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "PA13", "tool": "PageProof", "date": "2025-12-04", "rating": 1.5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12047657", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Annotation", "f2": "Sharing files", "s": "Negative", "need": "Folder structure; agency-wide visibility of proofs", "note": ""}, {"id": "PA14", "tool": "PageProof", "date": "2025-12-04", "rating": 4, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12047674", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Sharing files", "s": "Mixed", "need": "Saved reviewer emails when uploading", "note": ""}, {"id": "PA15", "tool": "PageProof", "date": "2025-12-04", "rating": 5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12047580", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Support", "f2": "None / other", "s": "Mixed", "need": "Stability under heavy use", "note": ""}, {"id": "PA16", "tool": "PageProof", "date": "2025-12-04", "rating": 5, "link": "https://www.g2.com/products/pageproof/reviews/pageproof-review-12047556", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "Support", "s": "Mixed", "need": "Clients resist new software at first", "note": ""}, {"id": "TR01", "tool": "Trello", "date": "2026-11-27", "rating": 4.5, "link": "https://www.g2.com/products/trello/reviews/trello-review-14233945", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Mixed", "need": "Large projects get hard to follow", "note": ""}, {"id": "TR02", "tool": "Trello", "date": "2026-11-17", "rating": 4.5, "link": "https://www.g2.com/products/trello/reviews/trello-review-14126818", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": "None / other", "s": "Mixed", "need": "Notifications outside the app", "note": ""}, {"id": "TR03", "tool": "Trello", "date": "2026-11-17", "rating": 3.5, "link": "https://www.g2.com/products/trello/reviews/trello-review-14115756", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Collecting feedback", "s": "Mixed", "need": "Keep campaign plans, content and feedback connected in one place", "note": ""}, {"id": "TR04", "tool": "Trello", "date": "2026-11-07", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-14014524", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": "Tool overload", "s": "Positive", "need": "", "note": ""}, {"id": "TR05", "tool": "Trello", "date": "2026-10-26", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13858082", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Mixed", "need": "", "note": ""}, {"id": "TR06", "tool": "Trello", "date": "2026-10-21", "rating": 4, "link": "https://www.g2.com/products/trello/reviews/trello-review-13831335", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": null, "s": "Mixed", "need": "", "note": ""}, {"id": "TR07", "tool": "Trello", "date": "2026-10-01", "rating": 4, "link": "https://www.g2.com/products/trello/reviews/trello-review-13680723", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Support", "s": "Mixed", "need": "Onboarding for complex workflows; all-in-one instead of add-ons", "note": ""}, {"id": "TR08", "tool": "Trello", "date": "2026-09-20", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13514891", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Collecting feedback", "s": "Mixed", "need": "Reporting without paid add-ons", "note": ""}, {"id": "TR09", "tool": "Trello", "date": "2026-09-03", "rating": 4.5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13360654", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Mixed", "need": "", "note": ""}, {"id": "TR10", "tool": "Trello", "date": "2026-09-01", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13391400", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Collecting feedback", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "TR11", "tool": "Trello", "date": "2026-08-25", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13355851", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "TR12", "tool": "Trello", "date": "2026-08-11", "rating": 4, "link": "https://www.g2.com/products/trello/reviews/trello-review-13241042", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": null, "s": "Mixed", "need": "More views; company switched tools", "note": ""}, {"id": "TR13", "tool": "Trello", "date": "2026-08-11", "rating": 4.5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13240022", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Support", "f2": "Tool overload", "s": "Mixed", "need": "More responsive support on complex issues", "note": ""}, {"id": "TR14", "tool": "Trello", "date": "2026-08-04", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13209934", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "TR15", "tool": "Trello", "date": "2026-08-01", "rating": 4.5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13167767", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Sharing files", "s": "Mixed", "need": "Reporting without third-party add-ons", "note": ""}, {"id": "TR16", "tool": "Trello", "date": "2026-07-22", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13142464", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": "Tool overload", "s": "Mixed", "need": "Handle big projects", "note": ""}, {"id": "TR17", "tool": "Trello", "date": "2026-07-14", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13108485", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Support", "s": "Mixed", "need": "Cross-project dependencies and reporting", "note": ""}, {"id": "TR18", "tool": "Trello", "date": "2026-07-14", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13106917", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Support", "s": "Positive", "need": "", "note": ""}, {"id": "TR19", "tool": "Trello", "date": "2026-07-04", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13065451", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Collecting feedback", "s": "Positive", "need": "", "note": ""}, {"id": "TR20", "tool": "Trello", "date": "2026-06-23", "rating": 5, "link": "https://www.g2.com/products/trello/reviews/trello-review-13001911", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Support", "s": "Positive", "need": "", "note": "AI translated (G2 translation of a non-English review)"}, {"id": "NO01", "tool": "Notion", "date": "2026-11-18", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-14142931", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Mixed", "need": "", "note": ""}, {"id": "NO02", "tool": "Notion", "date": "2026-11-17", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-14117872", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "NO03", "tool": "Notion", "date": "2026-11-10", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-14057387", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Approval stages", "f2": "Tool overload", "s": "Mixed", "need": "Multi-step workflow automation", "note": ""}, {"id": "NO04", "tool": "Notion", "date": "2026-10-22", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13837616", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Sharing files", "s": "Mixed", "need": "Simpler permissions; stop workspace sprawl", "note": ""}, {"id": "NO05", "tool": "Notion", "date": "2026-10-20", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13826181", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "NO06", "tool": "Notion", "date": "2026-08-11", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13244569", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": null, "s": "Mixed", "need": "Give guests access to only part of a workspace", "note": ""}, {"id": "NO07", "tool": "Notion", "date": "2026-07-31", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13190760", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": "Support", "s": "Mixed", "need": "Direct support; easier client onboarding to shared spaces", "note": "Reviewer pasted extra G2 questions (dislike / problems solved) inside the 'like' answer; kept as written."}, {"id": "NO08", "tool": "Notion", "date": "2026-07-28", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13174536", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "NO09", "tool": "Notion", "date": "2026-07-27", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13170645", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": null, "s": "Mixed", "need": "Sync with third-party apps", "note": ""}, {"id": "NO10", "tool": "Notion", "date": "2026-07-26", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13168124", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": "None / other", "s": "Mixed", "need": "Clear guest vs member access", "note": ""}, {"id": "NO11", "tool": "Notion", "date": "2026-07-26", "rating": 3.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13167961", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Mixed", "need": "", "note": ""}, {"id": "NO12", "tool": "Notion", "date": "2026-07-26", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13167820", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Support", "f2": "Tool overload", "s": "Mixed", "need": "", "note": ""}, {"id": "NO13", "tool": "Notion", "date": "2026-07-26", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13164912", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Support", "f2": null, "s": "Mixed", "need": "Easier to learn for non-technical users", "note": ""}, {"id": "NO14", "tool": "Notion", "date": "2026-07-25", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13164760", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Sharing files", "f2": null, "s": "Mixed", "need": "", "note": ""}, {"id": "NO15", "tool": "Notion", "date": "2026-07-25", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13164706", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Mixed", "need": "", "note": ""}, {"id": "NO16", "tool": "Notion", "date": "2026-07-24", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13164190", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": "Tool overload", "s": "Mixed", "need": "", "note": ""}, {"id": "NO17", "tool": "Notion", "date": "2026-07-24", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13163009", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "NO18", "tool": "Notion", "date": "2026-07-24", "rating": 4.5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13163021", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": null, "s": "Mixed", "need": "Fewer, easier-to-find features", "note": ""}, {"id": "NO19", "tool": "Notion", "date": "2026-07-24", "rating": 5, "link": "https://www.g2.com/products/notion/reviews/notion-review-13162992", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "None / other", "f2": null, "s": "Positive", "need": "", "note": ""}, {"id": "NO20", "tool": "Notion", "date": "2026-02-12", "rating": 4, "link": "https://www.g2.com/products/notion/reviews/notion-review-12352026", "text": "Full review text not republished (G2 terms). Open the review on G2 with the link.", "f1": "Tool overload", "f2": null, "s": "Positive", "need": "", "note": "The dislike answer reads like a positive; possibly entered in the wrong box by reviewer. Kept as written."}]</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const TOOLS=['Filestage','Ziflow','PageProof','Trello','Notion'];
+const FR=['Tool overload','Collecting feedback','Support','Sharing files','Approval stages','Versions','Annotation','None / other'];
+const FRN={'Tool overload':'Too many tools','Collecting feedback':'Collecting feedback','Support':'Support / onboarding','Sharing files':'Sharing files','Approval stages':'Approval stages','Versions':'Versions','Annotation':'Annotation','None / other':'Other'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={tool:'All',sent:'Complaints',fr:'Tool overload',q:'',qf:''};
+const SENTS={'Complaints':['Negative','Mixed'],'Praise':['Positive'],'All reviews':['Negative','Mixed','Positive']};
+const $=id=>document.getElementById(id);
+const fr2=r=>[r.f1,r.f2].filter(Boolean);
+const inTool=r=>st.tool==='All'||r.tool===st.tool;
+const sel=()=>D.filter(r=>inTool(r)&&SENTS[st.sent].includes(r.s));
+const title=t=>{const m=String(t).match(/^[“"]?([^”"\n]{3,140})[”"]/);return m?m[1]:String(t).slice(0,90)+'…'};
+function pills(el,list,key){el.insertAdjacentHTML('beforeend',list.map(v=>`<button class="pill" data-k="${key}" data-v="${esc(v)}" aria-pressed="${st[key]===v}">${esc(v)}</button>`).join(''))}
+pills($('ftool'),['All',...TOOLS],'tool');pills($('fsent'),Object.keys(SENTS),'sent');
+document.querySelector('.fbar').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;st[b.dataset.k]=b.dataset.v;document.querySelectorAll(`.pill[data-k=${b.dataset.k}]`).forEach(p=>p.setAttribute('aria-pressed',p.dataset.v===st[b.dataset.k]));render()});
+
+function heat(){
+  const rows=sel(),tools=st.tool==='All'?TOOLS:[st.tool];
+  const c={};let mx=1;
+  for(const f of FR){c[f]={};for(const t of tools){c[f][t]=rows.filter(r=>r.tool===t&&fr2(r).includes(f)).length;mx=Math.max(mx,c[f][t])}}
+  const order=FR.filter(f=>f!=='None / other').sort((a,b)=>tools.reduce((s,t)=>s+c[b][t],0)-tools.reduce((s,t)=>s+c[a][t],0));
+  const n={};for(const t of tools)n[t]=D.filter(r=>r.tool===t).length;
+  $('heat').innerHTML=`<tr><th></th>${tools.map(t=>`<th>${t}<br><span style="font-weight:400">(${n[t]})</span></th>`).join('')}<th>Total</th></tr>`+
+   order.map(f=>{const tot=tools.reduce((s,t)=>s+c[f][t],0);return `<tr data-f="${esc(f)}" style="cursor:pointer"><th class="r">${FRN[f]}</th>${tools.map(t=>{const v=c[f][t],a=v/mx;return `<td style="background:color-mix(in srgb,var(--acc) ${Math.round(6+a*88)}%,var(--card));color:${a>.5?'#fff':'var(--ink)'}">${v||'·'}</td>`}).join('')}<td class="tot">${tot}</td></tr>`}).join('');
+  $('hm-title').textContent=({'Complaints':'Where teams get stuck: complaints (negative or mixed reviews) per friction and tool','Praise':'What users praise: positive reviews per friction and tool','All reviews':'All mentions per friction and tool'})[st.sent];
+  return {c,order,tools};
+}
+$('heat').addEventListener('click',e=>{const r=e.target.closest('tr[data-f]');if(!r)return;st.fr=r.dataset.f;location.hash='frictions'});
+
+function overview(){
+  const all=D.filter(inTool),rows=sel(),{c,order,tools}=heat();
+  const top=order[0],topN=tools.reduce((s,t)=>s+c[top][t],0);
+  const byTool=tools.map(t=>[t,c[top][t]]).sort((a,b)=>b[1]-a[1]);
+  const scope=st.tool==='All'?`<strong>${all.length} reviews</strong> of <strong>5 tools</strong>`:`<strong>${all.length} ${esc(st.tool)} reviews</strong>`;
+  const verb=st.sent==='Praise'?'praise':st.sent==='Complaints'?'complain about':'mention';
+  $('lead').innerHTML=`Across ${scope}, <strong>${topN}</strong> ${verb} <strong>${FRN[top].toLowerCase()}</strong>`+(st.tool==='All'&&byTool[0][1]?`; ${byTool[0][0]} and ${byTool[1][0]} account for <strong>${byTool[0][1]+byTool[1][1]}</strong> of them.`:'.');
+  const neg=all.filter(r=>r.s!=='Positive').length;
+  $('kpis').innerHTML=[
+    ['Reviews',all.length,st.tool==='All'?'Filestage 9 · Ziflow 20 · PageProof 16 · Trello 20 · Notion 20':`of 85 in the sample`,''],
+    ['Top friction',topN,FRN[top]+(st.sent==='Praise'?' (praised)':''),st.tool==='All'&&st.sent==='Complaints'?'Trello 8 · Notion 7':''],
+    ['Complaint share',Math.round(neg/Math.max(1,all.length)*100)+'%',`${neg} of ${all.length} reviews are negative or mixed`,''],
+    ['AI label check','95%','19 of 20 hand-checked labels agreed','Hand labels were visible: may be high']
+  ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v num">${esc(k[1])}</div><div class="s">${esc(k[2])}</div>${k[3]?`<div class="d">${esc(k[3])}</div>`:''}</div>`).join('');
+  $('ov-find').innerHTML='<p class="sec-t">Three findings</p>'+F.map((f,i)=>`<div class="fcard"><h3>${i+1}. ${f.t}<span class="tag">${f.n}</span><span class="tag">${f.c}</span></h3><p class="q">${f.q}</p></div>`).join('');
+}
+const F=[
+ {t:'General tools leave teams juggling too many tools',n:'19 reviews',c:'High confidence',q:'“it became harder to keep campaign plans, content, feedback, and deadlines connected” (Trello)',w:'Handled well: PageProof’s Adobe, Monday and ClickUp links are praised (3); Trello works while teams are small.',imp:'Add a self-serve import with a preview, so a team can try moving its Trello or Notion boards before Smartevo’s team finalises it.',sale:'“Brief, files, feedback and approvals in one place, and our team moves your Trello or Notion boards over for you.”'},
+ {t:'Proofing tools get stuck on approvals and versions',n:'9 + 8 complaints',c:'Medium confidence',q:'“If I approve packaging on version 3, I shouldn’t have to re-approve the following versions.” (Ziflow)',w:'Handled well: PageProof on approvals (3 positive, 0 complaints); Ziflow’s side-by-side compare is praised (2).',imp:'Let an approval carry over to the next version when only small changes follow. (Top improvement)',sale:'Discovery question: “How do your reviewers know which version needs their decision today?”'},
+ {t:'Support and onboarding let teams down',n:'12 reviews',c:'Medium confidence',q:'“The software was easy to replace; the trust was not.” (Filestage, 0 stars)',w:'Handled well: no clear winner; PageProof gets the most praise for support (3).',imp:'A short guide the first time an occasional reviewer opens a file: how to comment, how to approve.',sale:'“A real person answers you in the chat, in French or English, and new users get onboarding.”'}];
+
+function frictions(){
+  const rows=D.filter(inTool);
+  const data=FR.map(f=>{const m=rows.filter(r=>fr2(r).includes(f));return {f,neg:m.filter(r=>r.s==='Negative').length,mix:m.filter(r=>r.s==='Mixed').length,pos:m.filter(r=>r.s==='Positive').length}}).map(d=>({...d,t:d.neg+d.mix+d.pos})).sort((a,b)=>(a.f==='None / other')-(b.f==='None / other')||(b.neg+b.mix)-(a.neg+a.mix)||b.t-a.t);
+  const mx=Math.max(1,...data.map(d=>d.t));
+  $('fbars').innerHTML=data.map(d=>`<button class="bar" data-f="${esc(d.f)}" aria-pressed="${st.fr===d.f}"><span>${FRN[d.f]}</span><span class="track" style="width:${Math.max(4,d.t/mx*100)}%">${d.neg?`<span class="neg" style="flex:${d.neg}"></span>`:''}${d.mix?`<span class="mix" style="flex:${d.mix}"></span>`:''}${d.pos?`<span class="pos" style="flex:${d.pos}"></span>`:''}</span><span class="n num">${d.neg+d.mix} / ${d.t}</span></button>`).join('');
+  const m=sel().filter(r=>fr2(r).includes(st.fr));
+  $('fsel-t').textContent=`${FRN[st.fr]}: ${m.length} reviews in the current filter, by tool`;
+  const tm=Math.max(1,...TOOLS.map(t=>m.filter(r=>r.tool===t).length));
+  $('fsel-tools').innerHTML=TOOLS.map(t=>{const v=m.filter(r=>r.tool===t).length;return `<div><span>${t}</span><span class="t2" style="width:${v/tm*100}%;opacity:${v?1:.15}"></span><b>${v}</b></div>`}).join('');
+  $('fsel-rev').innerHTML=m.map(r=>`<div class="rv"><b>${esc(title(r.text))}</b><div class="m">${r.tool} · ${r.date} · ${esc(r.rating)}★ · <span class="pillS ${r.s}">${r.s}</span>${r.need?' · Our note: '+esc(r.need):''}</div></div>`).join('')||'<p class="rv">No reviews in this filter.</p>';
+}
+$('fbars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;st.fr=b.dataset.f;frictions()});
+
+const TW={Filestage:'Collecting feedback with reviewer groups and comment labels',Ziflow:'Side-by-side version compare',PageProof:'Approval workflows (3 positive, 0 complaints) and Adobe / Monday / ClickUp links',Trello:'Simple boards that work while teams are small',Notion:'Flexible shared docs and knowledge hub'};
+const TQ={Filestage:'“The software was easy to replace; the trust was not.”',Ziflow:'“If I approve packaging on version 3, I shouldn’t have to re-approve the following versions.”',PageProof:'Users praise approval steps they can set up internally before the client sees a proof.',Trello:'“it became harder to keep campaign plans, content, feedback, and deadlines connected”',Notion:'Access set-up is the pain: guests vs members, and giving outsiders only part of a workspace.'};
+function tools(){
+  $('tcards').innerHTML=(st.tool==='All'?TOOLS:[st.tool]).map(t=>{
+    const all=D.filter(r=>r.tool===t),rows=all.filter(r=>SENTS[st.sent].includes(r.s));
+    const ds=all.map(r=>r.date).sort(),avg=(all.reduce((s,r)=>s+Number(r.rating||0),0)/all.length).toFixed(1);
+    const cnt={};for(const r of all.filter(r=>r.s!=='Positive'))for(const f of fr2(r))if(f!=='None / other')cnt[f]=(cnt[f]||0)+1;
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2);
+    const p=all.filter(r=>r.s==='Positive').length,mi=all.filter(r=>r.s==='Mixed').length,n=all.filter(r=>r.s==='Negative').length;
+    return `<article class="tc"><h3>${t}</h3><div class="meta num">${all.length} reviews · ${ds[0]} to ${ds[ds.length-1]} · ${avg}★ average · ${rows.length} in current filter</div>
+    <div class="sbar" title="Negative ${n}, mixed ${mi}, positive ${p}"><span class="neg" style="flex:${n}"></span><span class="mix" style="flex:${mi}"></span><span class="pos" style="flex:${p}"></span></div>
+    <div class="meta num">${n} negative · ${mi} mixed · ${p} positive</div>
+    <dl><dt>Weak spot (complaints)</dt><dd>${top.map(([f,v])=>`${FRN[f]} <b>${v}</b>`).join(' · ')||'—'}</dd><dt>Handled well</dt><dd>${TW[t]}</dd></dl>
+    <blockquote>${TQ[t]}</blockquote></article>`}).join('');
+}
+
+$('flow').innerHTML=F.map((f,i)=>`<div class="fr"><div><div class="k">Finding ${i+1} · ${f.n} · ${f.c}</div><h3>${f.t}</h3><p class="q">${f.q}</p><p style="margin:6px 0 0;font-size:14px">${f.w}</p></div><div class="arw">→</div><div><div class="k">Product improvement</div>${f.imp}</div><div class="arw">→</div><div><div class="k">Sales message</div>${f.sale}</div></div>`).join('');
+
+$('qf').innerHTML='<option value="">All frictions</option>'+FR.map(f=>`<option value="${esc(f)}">${FRN[f]}</option>`).join('');
+$('q').addEventListener('input',e=>{st.q=e.target.value.toLowerCase();reviews()});
+$('qf').addEventListener('change',e=>{st.qf=e.target.value;reviews()});
+function reviews(){
+  const rows=sel().filter(r=>(!st.qf||fr2(r).includes(st.qf))&&(!st.q||r.text.toLowerCase().includes(st.q)));
+  $('rtab').innerHTML=`<thead><tr><th>ID</th><th>Tool</th><th>Date</th><th>Rating</th><th>Frictions</th><th>Sentiment</th><th>Review</th></tr></thead><tbody>`+
+   rows.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.tool)}</td><td style="white-space:nowrap">${esc(r.date)}</td><td>${esc(r.rating)}★</td><td>${fr2(r).map(f=>esc(FRN[f])).join(', ')}</td><td><span class="pillS ${esc(r.s)}">${esc(r.s)}</span></td><td class="txt"><details><summary>${esc(title(r.text))}</summary><p>${esc(r.text)}</p>${r.note?`<p><i>Note: ${esc(r.note)}</i></p>`:''}${/^https?:/.test(r.link||'')?`<p><a href="${esc(r.link)}" target="_blank" rel="noopener">Open on G2</a></p>`:''}</details></td></tr>`).join('')+
+   (rows.length?'':'<tr><td colspan="7">No reviews match.</td></tr>')+'</tbody>';
+}
+
+function render(){
+  $('selcount').textContent=`${sel().length} reviews selected`;
+  overview();frictions();tools();reviews();
+}
+const VIEWS=['overview','frictions','tools','smartevo','actions','reviews'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+  VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.t===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='frictions')frictions();}
+addEventListener('hashchange',route);
+render();route();
+}
+</script>
+</body>
+</html>

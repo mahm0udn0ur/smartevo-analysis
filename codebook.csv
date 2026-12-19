@@ -1,0 +1,12 @@
+Label,What it means,Counts if the review says…,Does NOT count
+Sharing files,"Getting files to reviewers: uploads, links, guest access, file types, size limits","'hard to send to clients', 'reviewers need an account', 'upload is slow'",Comments once the file is open (→ Collecting feedback)
+Collecting feedback,Gathering and consolidating comments from many people,"'feedback scattered', 'chasing people for comments', 'conflicting comments'",Drawing on the file itself (→ Annotation)
+Annotation,"Marking up the file itself: pins, drawings, comments on video frames","'can't comment on a video timestamp', 'markup tools are clunky'",General comment threads (→ Collecting feedback)
+Versions,"Knowing which version is current, comparing versions","'approved the wrong version', 'compare versions side by side'",Approval steps (→ Approval stages)
+Approval stages,"Multi-step sign-off, who approves when, status tracking, automation","'workflow setup is complex', 'can't see who still has to approve'",Simple task due dates (→ Tool overload / None)
+Tool overload,"Too many tools, switching between apps, missing integrations, too complex/too generic","'we still need Slack + Drive', 'too many features', 'not built for creative work'",Price complaints alone (→ None / other)
+Support,"Customer service, onboarding, documentation, language","'support was slow', 'great onboarding', 'no help in French'",Bugs with no mention of support (→ None / other)
+None / other,"Price, bugs, performance, or nothing about sharing/review/approval","'too expensive', 'app is slow'",—
+Sentiment,,,
+Positive = praises how the tool handles that friction · Negative = complains · Mixed = both,,,
+Rule: Friction 1 = the main issue in the review. Friction 2 only if a second one is clearly there.,,,
